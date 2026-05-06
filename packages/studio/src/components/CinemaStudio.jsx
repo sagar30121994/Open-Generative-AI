@@ -566,7 +566,7 @@ export default function CinemaStudio({
 
     try {
       const res = await generateImage(apiKey, {
-        model: "nano-banana-pro",
+        model: "google-imagen4",
         prompt: finalPrompt,
         aspect_ratio: settings.aspect_ratio,
         resolution: resolution.toLowerCase(),
@@ -598,7 +598,7 @@ export default function CinemaStudio({
         if (onGenerationComplete) {
           onGenerationComplete({
             url: res.url,
-            model: "nano-banana-pro",
+            model: "google-imagen4",
             prompt: basePrompt,
             type: "cinema",
           });

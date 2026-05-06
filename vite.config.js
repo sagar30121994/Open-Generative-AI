@@ -9,7 +9,7 @@ export default defineConfig({
     server: {
         proxy: {
             '/api': {
-                target: 'https://api.muapi.ai',
+                target: 'http://localhost:4000',
                 changeOrigin: true,
                 secure: false
             }

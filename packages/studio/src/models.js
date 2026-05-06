@@ -8256,3 +8256,49 @@ export const imageLipSyncModels = lipsyncModels.filter(m => m.category === 'imag
 export const videoLipSyncModels = lipsyncModels.filter(m => m.category === 'video');
 
 export const getV2VModelById = (id) => v2vModels.find(m => m.id === id);
+
+// ── Model Availability ─────────────────────────────────────────────────
+// Fetches available endpoints from the backend and reorders all model arrays
+// so available models appear first. Called once on app init.
+let _availableEndpoints = new Set();
+let _availabilityLoaded = false;
+
+export async function loadModelAvailability() {
+  try {
+    const backendUrl = typeof window !== 'undefined' ? (window.__BACKEND_URL__ || 'http://localhost:4000') : 'http://localhost:4000';
+    const res = await fetch(`${backendUrl}/api/v1/models/available`);
+    const data = await res.json();
+    _availableEndpoints = new Set(data.available_endpoints || []);
+    _availabilityLoaded = true;
+
+    // Sort all model arrays: available first, then unavailable
+    const sortFn = (a, b) => {
+      const aAvail = _availableEndpoints.has(a.endpoint || a.id);
+      const bAvail = _availableEndpoints.has(b.endpoint || b.id);
+      if (aAvail && !bAvail) return -1;
+      if (!aAvail && bAvail) return 1;
+      return 0;
+    };
+    t2iModels.sort(sortFn);
+    i2iModels.sort(sortFn);
+    t2vModels.sort(sortFn);
+    i2vModels.sort(sortFn);
+    v2vModels.sort(sortFn);
+    lipsyncModels.sort(sortFn);
+
+    console.log(`[Models] ${_availableEndpoints.size} endpoints available from backend`);
+    return _availableEndpoints.size;
+  } catch (err) {
+    console.warn('[Models] Could not load availability from backend:', err.message);
+    return 0;
+  }
+}
+
+export function isModelAvailable(modelIdOrEndpoint) {
+  if (!_availabilityLoaded) return true; // assume available if not loaded yet
+  return _availableEndpoints.has(modelIdOrEndpoint);
+}
+
+export function getAvailableEndpoints() {
+  return _availableEndpoints;
+}

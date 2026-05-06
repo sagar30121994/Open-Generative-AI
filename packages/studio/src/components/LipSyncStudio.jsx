@@ -8,6 +8,7 @@ import {
   videoLipSyncModels,
   getLipSyncModelById,
   getResolutionsForLipSyncModel,
+  isModelAvailable,
 } from "../models.js";
 
 // ---------------------------------------------------------------------------

@@ -13,7 +13,12 @@ import {
   getDurationsForI2VModel,
   getResolutionsForI2VModel,
   getModesForModel,
+  isModelAvailable,
 } from "../models.js";
+
+function getDefaultModel(models) {
+  return models.find(m => isModelAvailable(m.endpoint || m.id)) || models[0];
+}
 
 // ── tiny helpers ──────────────────────────────────────────────────────────────
 
@@ -243,7 +248,7 @@ export default function VideoStudio({
   const [v2vMode, setV2vMode] = useState(false);
 
   // ── model / params ──
-  const defaultModel = t2vModels[0];
+  const defaultModel = getDefaultModel(t2vModels);
   const [selectedModel, setSelectedModel] = useState(defaultModel.id);
   const [selectedModelName, setSelectedModelName] = useState(defaultModel.name);
   const [selectedAr, setSelectedAr] = useState(

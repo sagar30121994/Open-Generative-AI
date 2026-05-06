@@ -12,7 +12,13 @@ import {
   getResolutionsForI2IModel,
   getQualityFieldForI2IModel,
   getMaxImagesForI2IModel,
+  isModelAvailable,
 } from "../models.js";
+
+// Pick the first available model, falling back to the first in the list
+function getDefaultModel(models) {
+  return models.find(m => isModelAvailable(m.endpoint || m.id)) || models[0];
+}
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -723,13 +729,14 @@ export default function ImageStudio({
 
   // ── Model / mode state ──────────────────────────────────────────────────
   const [imageMode, setImageMode] = useState(false); // false=t2i, true=i2i
-  const [selectedModelId, setSelectedModelId] = useState(t2iModels[0].id);
-  const [selectedModelName, setSelectedModelName] = useState(t2iModels[0].name);
+  const _defaultModel = getDefaultModel(t2iModels);
+  const [selectedModelId, setSelectedModelId] = useState(_defaultModel.id);
+  const [selectedModelName, setSelectedModelName] = useState(_defaultModel.name);
   const [selectedAr, setSelectedAr] = useState(
-    t2iModels[0].inputs?.aspect_ratio?.default || "1:1",
+    _defaultModel.inputs?.aspect_ratio?.default || "1:1",
   );
   const [selectedQuality, setSelectedQuality] = useState(() => {
-    const resolutions = getResolutionsForModel(t2iModels[0].id);
+    const resolutions = getResolutionsForModel(_defaultModel.id);
     return resolutions[0] || null;
   });
   const [maxImages, setMaxImages] = useState(1);
