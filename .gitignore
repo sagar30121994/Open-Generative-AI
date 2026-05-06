@@ -27,7 +27,13 @@ dist-ssr
 backend/data/
 backend/uploads/
 backend/.env
+backend/dist/
 .env
 .env.local
 *.pem
 *.key
+
+# Next.js / build artifacts
+.next/
+out/
+build/
